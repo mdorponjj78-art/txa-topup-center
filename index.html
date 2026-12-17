@@ -7,26 +7,27 @@
 <title>TXA TOPUP CENTER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:#fff;font-family:Arial,sans-serif}
-header{background:#171717;padding:20px;text-align:center;border-bottom:2px solid #d6a928}
-h1{color:#f5c542;margin:0}
-h2{color:#f5c542}
-main{max-width:850px;margin:auto;padding:15px}
-.card{background:#1d1d1d;padding:16px;border:1px solid #55451c;border-radius:12px;margin:15px 0}
-input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;border:1px solid #777;font-size:15px}
-input,select{background:#292929;color:white}
-button{background:#e0b332;color:#111;font-weight:bold;border:0;cursor:pointer}
-button.danger{background:#b93232;color:white}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:20px;background:#181818;border-bottom:2px solid #d6aa32}
+h1,h2,h3{color:#f5c542}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:#1d1d1d;border:1px solid #66521e;border-radius:12px;padding:16px;margin:14px 0}
+input,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
+input,select{background:#292929;color:white;border:1px solid #777}
+button{background:#e4b52e;color:#111;border:0;font-weight:bold}
 button.secondary{background:#555;color:white}
-.hidden{display:none}
-.item{background:#292929;padding:12px;border-radius:8px;margin:9px 0}
+button.danger{background:#b83232;color:white}
+.item{background:#292929;padding:12px;border-radius:8px;margin:9px 0;overflow-wrap:anywhere}
 .small{color:#bbb;font-size:13px}
+.hidden{display:none!important}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{flex:1;min-width:90px}
 #message{color:#f5c542;white-space:pre-wrap}
-nav{display:flex;gap:7px;flex-wrap:wrap}
-nav button{width:auto;flex:1}
+.stat{font-size:25px;color:#f5c542;font-weight:bold}
 </style>
 </head>
 <body>
+
 <header>
 <h1>TXA TOPUP CENTER</h1>
 <p>Free Fire & eFootball Top Up</p>
@@ -37,19 +38,21 @@ nav button{width:auto;flex:1}
 
 <section id="auth" class="card">
 <h2>Login / Register</h2>
-<input id="email" type="email" placeholder="Email address">
+<input id="email" type="email" placeholder="Email Address">
 <input id="password" type="password" placeholder="Password">
 <button id="loginBtn">Login</button>
 <button id="registerBtn" class="secondary">Create Account</button>
 </section>
 
 <section id="app" class="hidden">
+
 <div class="card">
 <p id="welcome"></p>
 <nav>
 <button id="shopTab">Shop</button>
 <button id="ordersTab">My Orders</button>
 <button id="resellerTab">Reseller</button>
+<button id="dashboardTab" class="hidden">Reseller Dashboard</button>
 <button id="adminTab" class="hidden">Admin</button>
 <button id="logoutBtn" class="secondary">Logout</button>
 </nav>
@@ -58,8 +61,9 @@ nav button{width:auto;flex:1}
 <section id="shopSection">
 <div class="card">
 <h2>Available Packages</h2>
-<div id="packagesList">Loading packages...</div>
+<div id="packagesList">Loading...</div>
 </div>
+
 <div class="card">
 <h2>Place Order</h2>
 <form id="orderForm">
@@ -79,7 +83,7 @@ nav button{width:auto;flex:1}
 </select>
 <p class="small">Payment Number: 01977120751</p>
 <input id="sender" placeholder="Your Payment Number" required>
-<input id="trx" placeholder="Transaction ID (TrxID)" required>
+<input id="trx" placeholder="Transaction ID" required>
 <button type="submit">Submit Order</button>
 </form>
 </div>
@@ -95,9 +99,34 @@ nav button{width:auto;flex:1}
 <section id="resellerSection" class="hidden">
 <div class="card">
 <h2>Reseller Application</h2>
-<p>Apply to become a TXA reseller. Admin will review your application.</p>
-<div id="applicationStatus"></div>
+<div id="applicationStatus">Checking...</div>
 <button id="applyBtn">Apply for Reseller</button>
+</div>
+</section>
+
+<section id="dashboardSection" class="hidden">
+<div class="card">
+<h2>Reseller Dashboard</h2>
+<p>Welcome to TXA TOPUP CENTER Reseller Panel.</p>
+<p>Account Status:</p>
+<h2 id="resellerStatus">Approved</h2>
+<div class="item">
+<p>Total Orders</p>
+<div class="stat" id="totalOrders">0</div>
+</div>
+<div class="item">
+<p>Completed Orders</p>
+<div class="stat" id="completedOrders">0</div>
+</div>
+<div class="item">
+<p>Pending Orders</p>
+<div class="stat" id="pendingOrders">0</div>
+</div>
+<p class="small">Reseller balance and special reseller pricing will be enabled after secure server-side setup.</p>
+</div>
+<div class="card">
+<h2>Reseller Order History</h2>
+<div id="resellerOrders"></div>
 </div>
 </section>
 
@@ -112,7 +141,7 @@ nav button{width:auto;flex:1}
 <option>eFootball</option>
 </select>
 <input id="newPackage" placeholder="Package Name" required>
-<input id="newPrice" type="number" min="1" placeholder="Price (TK)" required>
+<input id="newPrice" type="number" min="1" placeholder="Price TK" required>
 <button type="submit">Add Package</button>
 </form>
 </div>
@@ -132,89 +161,102 @@ nav button{width:auto;flex:1}
 <div id="applications"></div>
 </div>
 </section>
+
 </section>
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 import {
- getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
- signOut, onAuthStateChanged
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import {
- getFirestore, collection, addDoc, getDocs, doc, getDoc,
- deleteDoc, updateDoc, query, where, serverTimestamp
+ getFirestore,collection,addDoc,getDocs,doc,getDoc,
+ deleteDoc,updateDoc,query,where,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-const firebaseConfig = {
- apiKey: "AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
- authDomain: "txa-topup-center.firebaseapp.com",
- projectId: "txa-topup-center",
- storageBucket: "txa-topup-center.firebasestorage.app",
- messagingSenderId: "53725461671",
- appId: "1:53725461671:web:5740620726c74c5cb86f82"
+const firebaseConfig={
+ apiKey:"AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
+ authDomain:"txa-topup-center.firebaseapp.com",
+ projectId:"txa-topup-center",
+ storageBucket:"txa-topup-center.firebasestorage.app",
+ messagingSenderId:"53725461671",
+ appId:"1:53725461671:web:5740620726c74c5cb86f82"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-let currentUser = null;
-let isAdmin = false;
-let packageData = [];
+let currentUser=null;
+let isAdmin=false;
+let isReseller=false;
+let packageData=[];
+let myApplication=null;
 
-const $ = id => document.getElementById(id);
-const msg = text => $("message").textContent = text;
+const $=id=>document.getElementById(id);
+const msg=t=>$("message").textContent=t;
 
-function safe(value) {
- return String(value ?? "").replace(/[&<>"']/g, c => ({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+function safe(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
-function showSection(name) {
- ["shop","orders","reseller","admin"].forEach(x =>
-  $(x+"Section").classList.toggle("hidden", x !== name)
- );
+function showSection(name){
+ ["shop","orders","reseller","dashboard","admin"].forEach(x=>{
+  $(x+"Section").classList.toggle("hidden",x!==name);
+ });
 }
 
-$("shopTab").onclick = () => showSection("shop");
-$("ordersTab").onclick = async () => {
+$("shopTab").onclick=()=>showSection("shop");
+
+$("ordersTab").onclick=async()=>{
  showSection("orders");
  await loadMyOrders();
 };
-$("resellerTab").onclick = async () => {
+
+$("resellerTab").onclick=async()=>{
  showSection("reseller");
  await loadMyApplication();
 };
-$("adminTab").onclick = async () => {
- if (!isAdmin) return;
+
+$("dashboardTab").onclick=async()=>{
+ if(!isReseller)return;
+ showSection("dashboard");
+ await loadResellerDashboard();
+};
+
+$("adminTab").onclick=async()=>{
+ if(!isAdmin)return;
  showSection("admin");
  await loadAdmin();
 };
 
-$("registerBtn").onclick = async () => {
- try {
+$("registerBtn").onclick=async()=>{
+ try{
   await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
   msg("Account created successfully!");
- } catch(e) { msg(e.message); }
+ }catch(e){msg(e.message);}
 };
 
-$("loginBtn").onclick = async () => {
- try {
+$("loginBtn").onclick=async()=>{
+ try{
   await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
   msg("Login successful!");
- } catch(e) { msg(e.message); }
+ }catch(e){msg(e.message);}
 };
 
-$("logoutBtn").onclick = async () => {
+$("logoutBtn").onclick=async()=>{
  await signOut(auth);
  msg("Logged out.");
 };
 
-onAuthStateChanged(auth, async user => {
- currentUser = user;
- if (!user) {
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+
+ if(!user){
   $("auth").classList.remove("hidden");
   $("app").classList.add("hidden");
   return;
@@ -222,62 +264,70 @@ onAuthStateChanged(auth, async user => {
 
  $("auth").classList.add("hidden");
  $("app").classList.remove("hidden");
- $("welcome").textContent = "Welcome! " + user.email;
- isAdmin = false;
+ $("welcome").textContent="Welcome! "+user.email;
 
- try {
-  const adminDoc = await getDoc(doc(db,"admins",user.uid));
-  isAdmin = adminDoc.exists() && adminDoc.data().role === "admin";
- } catch(e) {
-  msg("Admin check failed: " + e.message);
- }
+ isAdmin=false;
+ isReseller=false;
+ myApplication=null;
+
+ try{
+  const a=await getDoc(doc(db,"admins",user.uid));
+  isAdmin=a.exists()&&a.data().role==="admin";
+ }catch(e){msg("Admin check: "+e.message);}
 
  $("adminTab").classList.toggle("hidden",!isAdmin);
- showSection("shop");
+
  await loadPackages();
  await loadMyApplication();
+
+ showSection("shop");
 });
 
-async function loadPackages() {
- try {
-  const snap = await getDocs(collection(db,"packages"));
-  packageData = snap.docs.map(d => ({id:d.id,...d.data()}));
-  $("packagesList").innerHTML = "";
-  $("packageSelect").innerHTML = '<option value="">Select Package</option>';
+async function loadPackages(){
+ try{
+  const snap=await getDocs(collection(db,"packages"));
+  packageData=snap.docs.map(d=>({id:d.id,...d.data()}));
 
-  if (!packageData.length) $("packagesList").textContent = "No packages available.";
+  $("packagesList").innerHTML="";
+  $("packageSelect").innerHTML='<option value="">Select Package</option>';
 
-  packageData.forEach(p => {
-   const item = document.createElement("div");
-   item.className = "item";
-   item.innerHTML = `<b>${safe(p.game)}</b><br>${safe(p.name)}<br>Price: ${safe(p.price)} TK`;
+  if(!packageData.length){
+   $("packagesList").textContent="No packages available.";
+  }
+
+  packageData.forEach(p=>{
+   const item=document.createElement("div");
+   item.className="item";
+   item.innerHTML=`<b>${safe(p.game)}</b><br>${safe(p.name)}<br>Price: ${safe(p.price)} TK`;
    $("packagesList").appendChild(item);
 
-   const option = document.createElement("option");
-   option.value = p.id;
-   option.textContent = `${p.game} - ${p.name} - ${p.price} TK`;
-   $("packageSelect").appendChild(option);
+   const op=document.createElement("option");
+   op.value=p.id;
+   op.textContent=p.game+" - "+p.name+" - "+p.price+" TK";
+   $("packageSelect").appendChild(op);
   });
- } catch(e) { msg("Package loading error: " + e.message); }
+ }catch(e){msg("Package error: "+e.message);}
 }
 
-$("game").onchange = () => {
- const selectedGame = $("game").value;
- $("packageSelect").innerHTML = '<option value="">Select Package</option>';
- packageData.filter(p => p.game === selectedGame).forEach(p => {
-  const option = document.createElement("option");
-  option.value = p.id;
-  option.textContent = `${p.name} - ${p.price} TK`;
-  $("packageSelect").appendChild(option);
+$("game").onchange=()=>{
+ const game=$("game").value;
+ $("packageSelect").innerHTML='<option value="">Select Package</option>';
+
+ packageData.filter(p=>p.game===game).forEach(p=>{
+  const op=document.createElement("option");
+  op.value=p.id;
+  op.textContent=p.name+" - "+p.price+" TK";
+  $("packageSelect").appendChild(op);
  });
 };
 
-$("orderForm").onsubmit = async e => {
+$("orderForm").onsubmit=async e=>{
  e.preventDefault();
- const selected = packageData.find(p => p.id === $("packageSelect").value);
- if (!selected) return msg("Please select a valid package.");
 
- try {
+ const selected=packageData.find(p=>p.id===$("packageSelect").value);
+ if(!selected)return msg("Select a package.");
+
+ try{
   await addDoc(collection(db,"orders"),{
    uid:currentUser.uid,
    email:currentUser.email,
@@ -291,35 +341,62 @@ $("orderForm").onsubmit = async e => {
    status:"Pending",
    createdAt:serverTimestamp()
   });
+
   $("orderForm").reset();
   msg("Order submitted successfully!");
- } catch(e) { msg("Order error: " + e.message); }
+ }catch(e){msg("Order error: "+e.message);}
 };
 
-async function loadMyOrders() {
- try {
-  const q = query(collection(db,"orders"),where("uid","==",currentUser.uid));
-  const snap = await getDocs(q);
-  $("myOrders").innerHTML = "";
-  if (snap.empty) $("myOrders").textContent = "No orders yet.";
+async function loadMyOrders(){
+ try{
+  const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));
+  const snap=await getDocs(q);
 
-  snap.forEach(d => {
-   const o = d.data();
-   const item = document.createElement("div");
-   item.className = "item";
-   item.innerHTML = `<b>${safe(o.game)}</b><br>Player ID: ${safe(o.playerId)}<br>
-   Package: ${safe(o.package)}<br>Amount: ${safe(o.amount)} TK<br>
+  $("myOrders").innerHTML="";
+  if(snap.empty)$("myOrders").textContent="No orders yet.";
+
+  snap.forEach(d=>{
+   const o=d.data();
+   const item=document.createElement("div");
+   item.className="item";
+   item.innerHTML=`<b>${safe(o.game)}</b><br>
+   Player ID: ${safe(o.playerId)}<br>
+   Package: ${safe(o.package)}<br>
+   Amount: ${safe(o.amount)} TK<br>
    Status: <b>${safe(o.status)}</b>`;
    $("myOrders").appendChild(item);
   });
- } catch(e) { msg("Order history error: " + e.message); }
+ }catch(e){msg("Order history error: "+e.message);}
 }
 
-$("applyBtn").onclick = async () => {
- try {
-  const q = query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
-  const existing = await getDocs(q);
-  if (!existing.empty) return msg("You have already applied.");
+async function loadMyApplication(){
+ try{
+  const q=query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
+  const snap=await getDocs(q);
+
+  myApplication=snap.empty?null:snap.docs[0].data();
+  isReseller=!!myApplication&&myApplication.status==="Approved";
+
+  $("dashboardTab").classList.toggle("hidden",!isReseller);
+
+  if(!myApplication){
+   $("applicationStatus").textContent="You have not applied yet.";
+   $("applyBtn").classList.remove("hidden");
+  }else{
+   $("applicationStatus").textContent="Application Status: "+myApplication.status;
+   $("applyBtn").classList.add("hidden");
+  }
+ }catch(e){
+  $("applicationStatus").textContent="Error: "+e.message;
+ }
+}
+
+$("applyBtn").onclick=async()=>{
+ try{
+  const q=query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
+  const existing=await getDocs(q);
+
+  if(!existing.empty)return msg("You have already applied.");
 
   await addDoc(collection(db,"resellerApplications"),{
    uid:currentUser.uid,
@@ -327,123 +404,161 @@ $("applyBtn").onclick = async () => {
    status:"Pending",
    createdAt:serverTimestamp()
   });
-  msg("Reseller application submitted!");
+
+  msg("Application submitted!");
   await loadMyApplication();
- } catch(e) { msg("Application error: " + e.message); }
+ }catch(e){msg("Application error: "+e.message);}
 };
 
-async function loadMyApplication() {
- try {
-  const q = query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
-  const snap = await getDocs(q);
-  if (snap.empty) {
-   $("applicationStatus").textContent = "You have not applied yet.";
-   $("applyBtn").classList.remove("hidden");
-  } else {
-   const status = snap.docs[0].data().status;
-   $("applicationStatus").textContent = "Application Status: " + status;
-   $("applyBtn").classList.add("hidden");
-  }
- } catch(e) { $("applicationStatus").textContent = e.message; }
+async function loadResellerDashboard(){
+ if(!isReseller)return;
+
+ try{
+  const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));
+  const snap=await getDocs(q);
+
+  let total=0,completed=0,pending=0;
+  $("resellerOrders").innerHTML="";
+
+  snap.forEach(d=>{
+   const o=d.data();
+   total++;
+   if(o.status==="Completed")completed++;
+   if(o.status==="Pending")pending++;
+
+   const item=document.createElement("div");
+   item.className="item";
+   item.innerHTML=`<b>${safe(o.game)}</b><br>
+   Package: ${safe(o.package)}<br>
+   Player ID: ${safe(o.playerId)}<br>
+   Amount: ${safe(o.amount)} TK<br>
+   Status: ${safe(o.status)}`;
+   $("resellerOrders").appendChild(item);
+  });
+
+  $("totalOrders").textContent=total;
+  $("completedOrders").textContent=completed;
+  $("pendingOrders").textContent=pending;
+
+  if(snap.empty)$("resellerOrders").textContent="No orders yet.";
+ }catch(e){msg("Dashboard error: "+e.message);}
 }
 
-$("packageForm").onsubmit = async e => {
+$("packageForm").onsubmit=async e=>{
  e.preventDefault();
- if (!isAdmin) return;
- try {
+ if(!isAdmin)return;
+
+ try{
   await addDoc(collection(db,"packages"),{
    game:$("newGame").value,
    name:$("newPackage").value.trim(),
    price:Number($("newPrice").value),
    createdAt:serverTimestamp()
   });
+
   $("packageForm").reset();
   msg("Package added!");
   await loadPackages();
   await loadAdminPackages();
- } catch(e) { msg("Add package error: " + e.message); }
+ }catch(e){msg("Package error: "+e.message);}
 };
 
-async function loadAdminPackages() {
- const snap = await getDocs(collection(db,"packages"));
- $("adminPackages").innerHTML = "";
- snap.forEach(d => {
-  const p = d.data();
-  const item = document.createElement("div");
-  item.className = "item";
-  item.innerHTML = `${safe(p.game)} - ${safe(p.name)} - ${safe(p.price)} TK
-   <button class="danger">Delete</button>`;
-  item.querySelector("button").onclick = async () => {
-   if (!confirm("Delete this package?")) return;
-   try {
+async function loadAdminPackages(){
+ const snap=await getDocs(collection(db,"packages"));
+ $("adminPackages").innerHTML="";
+
+ snap.forEach(d=>{
+  const p=d.data();
+  const item=document.createElement("div");
+  item.className="item";
+  item.innerHTML=`${safe(p.game)} - ${safe(p.name)} - ${safe(p.price)} TK
+  <button class="danger">Delete</button>`;
+
+  item.querySelector("button").onclick=async()=>{
+   if(!confirm("Delete package?"))return;
+   try{
     await deleteDoc(doc(db,"packages",d.id));
     await loadPackages();
     await loadAdminPackages();
     msg("Package deleted.");
-   } catch(e) { msg(e.message); }
+   }catch(e){msg(e.message);}
   };
+
   $("adminPackages").appendChild(item);
  });
 }
 
-async function loadAdminOrders() {
- const snap = await getDocs(collection(db,"orders"));
- $("allOrders").innerHTML = "";
- if (snap.empty) $("allOrders").textContent = "No orders yet.";
+async function loadAdminOrders(){
+ const snap=await getDocs(collection(db,"orders"));
+ $("allOrders").innerHTML="";
 
- snap.forEach(d => {
-  const o = d.data();
-  const item = document.createElement("div");
-  item.className = "item";
-  item.innerHTML = `<b>${safe(o.email)}</b><br>${safe(o.game)} - ${safe(o.package)}
-   <br>Player ID: ${safe(o.playerId)}<br>Amount: ${safe(o.amount)} TK
-   <br>Payment: ${safe(o.payment)} | Sender: ${safe(o.sender)}
-   <br>TrxID: ${safe(o.trx)}<br>Status: ${safe(o.status)}
-   <button>Mark Completed</button>`;
-  item.querySelector("button").onclick = async () => {
-   try {
+ if(snap.empty)$("allOrders").textContent="No orders yet.";
+
+ snap.forEach(d=>{
+  const o=d.data();
+  const item=document.createElement("div");
+  item.className="item";
+  item.innerHTML=`<b>${safe(o.email)}</b><br>
+  ${safe(o.game)} - ${safe(o.package)}<br>
+  Player ID: ${safe(o.playerId)}<br>
+  Amount: ${safe(o.amount)} TK<br>
+  Payment: ${safe(o.payment)}<br>
+  Sender: ${safe(o.sender)}<br>
+  TrxID: ${safe(o.trx)}<br>
+  Status: ${safe(o.status)}
+  <button>Mark Completed</button>`;
+
+  item.querySelector("button").onclick=async()=>{
+   try{
     await updateDoc(doc(db,"orders",d.id),{status:"Completed"});
     await loadAdminOrders();
-    msg("Order marked completed.");
-   } catch(e) { msg(e.message); }
+    msg("Order completed.");
+   }catch(e){msg(e.message);}
   };
+
   $("allOrders").appendChild(item);
  });
 }
 
-async function loadApplications() {
- const snap = await getDocs(collection(db,"resellerApplications"));
- $("applications").innerHTML = "";
- if (snap.empty) $("applications").textContent = "No reseller applications.";
+async function loadApplications(){
+ const snap=await getDocs(collection(db,"resellerApplications"));
+ $("applications").innerHTML="";
 
- snap.forEach(d => {
-  const a = d.data();
-  const item = document.createElement("div");
-  item.className = "item";
-  item.innerHTML = `<b>${safe(a.email)}</b><br>Status: ${safe(a.status)}
-   <button>Approve</button><button class="danger">Reject</button>`;
-  const buttons = item.querySelectorAll("button");
-  buttons[0].onclick = () => changeApplication(d.id,"Approved");
-  buttons[1].onclick = () => changeApplication(d.id,"Rejected");
+ if(snap.empty)$("applications").textContent="No applications.";
+
+ snap.forEach(d=>{
+  const a=d.data();
+  const item=document.createElement("div");
+  item.className="item";
+  item.innerHTML=`<b>${safe(a.email)}</b><br>
+  Status: ${safe(a.status)}
+  <button>Approve</button>
+  <button class="danger">Reject</button>`;
+
+  const buttons=item.querySelectorAll("button");
+  buttons[0].onclick=()=>changeApplication(d.id,"Approved");
+  buttons[1].onclick=()=>changeApplication(d.id,"Rejected");
+
   $("applications").appendChild(item);
  });
 }
 
-async function changeApplication(id,status) {
- try {
+async function changeApplication(id,status){
+ try{
   await updateDoc(doc(db,"resellerApplications",id),{status});
-  msg("Application " + status + "!");
+  msg("Application "+status+"!");
   await loadApplications();
- } catch(e) { msg("Update error: " + e.message); }
+ }catch(e){msg("Update error: "+e.message);}
 }
 
-async function loadAdmin() {
- if (!isAdmin) return;
- try {
+async function loadAdmin(){
+ if(!isAdmin)return;
+
+ try{
   await loadAdminPackages();
   await loadAdminOrders();
   await loadApplications();
- } catch(e) { msg("Admin dashboard error: " + e.message); }
+ }catch(e){msg("Admin error: "+e.message);}
 }
 </script>
 </body>
