@@ -1,67 +1,78 @@
 
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TXA TOPUP CENTER</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#1b1b1b;padding:22px;text-align:center;border-bottom:2px solid gold}
-h1{color:gold;margin:0}
-main{max-width:600px;margin:auto;padding:18px}
-.card{background:#202020;padding:18px;margin:15px 0;border:1px solid #66520c;border-radius:12px}
-h2{color:gold}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:0;font-size:16px}
+body{margin:0;background:#101010;color:white;font-family:Arial}
+header{text-align:center;background:#1c1c1c;padding:22px;border-bottom:2px solid gold}
+h1,h2{color:gold}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:#202020;border:1px solid #806b24;border-radius:12px;padding:17px;margin:15px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:7px;font-size:15px}
 input,select{background:#333;color:white}
 button{background:gold;color:black;font-weight:bold}
-button:active{opacity:.7}
-.small{color:#bbb;font-size:13px}
-#shop,#account,#admin{display:none}
+button.danger{background:#a83232;color:white}
+button.secondary{background:#444;color:white}
+.hidden{display:none}
+.item{border-bottom:1px solid #555;padding:12px 0}
+small{color:#bbb}
 </style>
 </head>
 <body>
+
 <header>
 <h1>TXA TOPUP CENTER</h1>
 <p>Free Fire & eFootball Top Up</p>
 </header>
 
 <main>
-<section class="card" id="login">
+
+<section class="card" id="authBox">
 <h2>Login / Register</h2>
-<input id="email" type="email" placeholder="Email address">
+<input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
-<button onclick="register()">Create Account</button>
-<button onclick="loginUser()">Login</button>
-<p id="message" class="small"></p>
+<button id="registerBtn">Create Account</button>
+<button id="loginBtn">Login</button>
+<p id="authMessage"></p>
 </section>
 
-<section id="shop">
+<section id="shop" class="hidden">
+
 <div class="card">
 <h2>Welcome!</h2>
-<p id="userEmail"></p>
-<button onclick="logout()">Logout</button>
+<p id="welcome"></p>
+<button class="secondary" id="logoutBtn">Logout</button>
 </div>
 
 <div class="card">
-<h2>Top Up Order</h2>
+<h2>Available Packages</h2>
+<div id="packages">Loading packages...</div>
+</div>
+
+<div class="card">
+<h2>Place Order</h2>
 <select id="game">
 <option>Free Fire</option>
 <option>eFootball</option>
 </select>
 <input id="player" placeholder="Player ID">
-<input id="package" placeholder="Package name">
-<input id="amount" type="number" placeholder="Amount (TK)">
+<select id="packageSelect">
+<option value="">Select Package</option>
+</select>
+<input id="amount" type="number" placeholder="Package Price (TK)">
 <select id="payment">
 <option>bKash</option>
 <option>Nagad</option>
 </select>
-<p>Payment Number: <b>01977120751</b></p>
+<p>Send payment to: <b>01977120751</b></p>
 <input id="sender" placeholder="Your payment number">
 <input id="trx" placeholder="Transaction ID">
-<button onclick="placeOrder()">Submit Order</button>
-<p id="orderMessage" class="small"></p>
+<button id="orderBtn">Submit Order</button>
+<p id="orderMessage"></p>
 </div>
 
 <div class="card">
@@ -69,105 +80,250 @@ button:active{opacity:.7}
 <div id="myOrders">No orders yet.</div>
 </div>
 
-<div class="card" id="admin">
+<section id="admin" class="hidden">
+
+<div class="card">
 <h2>Admin Dashboard</h2>
-<div id="allOrders"></div>
+<h3>Add New Package</h3>
+<select id="newGame">
+<option>Free Fire</option>
+<option>eFootball</option>
+</select>
+<input id="newName" placeholder="Package Name">
+<input id="newPrice" type="number" placeholder="Price TK">
+<button id="addPackageBtn">Add Package</button>
+<p id="packageMessage"></p>
 </div>
+
+<div class="card">
+<h2>Manage Packages</h2>
+<div id="adminPackages"></div>
+</div>
+
+<div class="card">
+<h2>All Customer Orders</h2>
+<div id="allOrders">Loading...</div>
+</div>
+
+</section>
 </section>
 </main>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, query, where, doc, getDoc, updateDoc, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
-const firebaseConfig = {
-apiKey: "AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
-authDomain: "txa-topup-center.firebaseapp.com",
-projectId: "txa-topup-center",
-storageBucket: "txa-topup-center.firebasestorage.app",
-messagingSenderId: "53725461671",
-appId: "1:53725461671:web:5740620726c74c5cb86f82"
+import {
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,signOut,onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+import {
+getFirestore,collection,addDoc,getDocs,
+doc,getDoc,deleteDoc,updateDoc,query,where
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig={
+apiKey:"AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
+authDomain:"txa-topup-center.firebaseapp.com",
+projectId:"txa-topup-center",
+storageBucket:"txa-topup-center.firebasestorage.app",
+messagingSenderId:"53725461671",
+appId:"1:53725461671:web:5740620726c74c5cb86f82"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
 
-window.register = async () => {
-try {
-await createUserWithEmailAndPassword(auth,email.value,password.value);
-message.textContent = "Account created!";
-} catch(e) { message.textContent = e.message; }
+const el=id=>document.getElementById(id);
+let isAdmin=false;
+
+el("registerBtn").onclick=async()=>{
+try{
+await createUserWithEmailAndPassword(
+auth,el("email").value,el("password").value
+);
+el("authMessage").textContent="Account created!";
+}catch(e){el("authMessage").textContent=e.message;}
 };
 
-window.loginUser = async () => {
-try {
-await signInWithEmailAndPassword(auth,email.value,password.value);
-message.textContent = "Login successful!";
-} catch(e) { message.textContent = e.message; }
+el("loginBtn").onclick=async()=>{
+try{
+await signInWithEmailAndPassword(
+auth,el("email").value,el("password").value
+);
+}catch(e){el("authMessage").textContent=e.message;}
 };
 
-window.logout = () => signOut(auth);
+el("logoutBtn").onclick=()=>signOut(auth);
 
-onAuthStateChanged(auth, async user => {
-login.style.display = user ? "none" : "block";
-shop.style.display = user ? "block" : "none";
-if (!user) return;
-userEmail.textContent = user.email;
-await loadOrders(user);
-const adminDoc = await getDoc(doc(db,"admins",user.uid));
-if (adminDoc.exists() && adminDoc.data().role === "admin") {
-admin.style.display = "block";
-await loadAllOrders();
+onAuthStateChanged(auth,async user=>{
+el("authBox").classList.toggle("hidden",!!user);
+el("shop").classList.toggle("hidden",!user);
+if(!user)return;
+
+el("welcome").textContent=user.email;
+try{
+const a=await getDoc(doc(db,"admins",user.uid));
+isAdmin=a.exists()&&a.data().role==="admin";
+el("admin").classList.toggle("hidden",!isAdmin);
+await loadPackages();
+await loadMyOrders();
+if(isAdmin)await loadAllOrders();
+}catch(e){
+alert("Database error: "+e.message);
 }
 });
 
-window.placeOrder = async () => {
-const user = auth.currentUser;
-if (!user) return;
-try {
+async function loadPackages(){
+const snap=await getDocs(collection(db,"packages"));
+el("packages").innerHTML="";
+el("packageSelect").innerHTML='<option value="">Select Package</option>';
+el("adminPackages").innerHTML="";
+
+snap.forEach(d=>{
+const p=d.data();
+const option=document.createElement("option");
+option.value=d.id;
+option.textContent=p.game+" - "+p.name+" - "+p.price+" TK";
+el("packageSelect").appendChild(option);
+
+const item=document.createElement("div");
+item.className="item";
+item.textContent=p.game+" | "+p.name+" | "+p.price+" TK";
+el("packages").appendChild(item);
+
+if(isAdmin){
+const row=document.createElement("div");
+row.className="item";
+row.textContent=p.game+" | "+p.name+" | "+p.price+" TK ";
+const del=document.createElement("button");
+del.className="danger";
+del.textContent="Delete";
+del.onclick=async()=>{
+if(confirm("Delete this package?")){
+await deleteDoc(doc(db,"packages",d.id));
+await loadPackages();
+}
+};
+row.appendChild(del);
+el("adminPackages").appendChild(row);
+}
+});
+if(!snap.size)el("packages").textContent="No packages available yet.";
+}
+
+el("packageSelect").onchange=async()=>{
+const id=el("packageSelect").value;
+if(!id)return;
+const p=await getDoc(doc(db,"packages",id));
+if(p.exists()){
+el("game").value=p.data().game;
+el("amount").value=p.data().price;
+}
+};
+
+el("addPackageBtn").onclick=async()=>{
+if(!isAdmin)return;
+const name=el("newName").value.trim();
+const price=Number(el("newPrice").value);
+if(!name||!Number.isFinite(price)||price<=0){
+el("packageMessage").textContent="Enter package name and valid price.";
+return;
+}
+try{
+await addDoc(collection(db,"packages"),{
+game:el("newGame").value,
+name:name,
+price:price
+});
+el("newName").value="";
+el("newPrice").value="";
+el("packageMessage").textContent="Package added!";
+await loadPackages();
+}catch(e){el("packageMessage").textContent=e.message;}
+};
+
+el("orderBtn").onclick=async()=>{
+const user=auth.currentUser;
+if(!user)return;
+const player=el("player").value.trim();
+const packageId=el("packageSelect").value;
+const sender=el("sender").value.trim();
+const trx=el("trx").value.trim();
+if(!player||!packageId||!sender||!trx){
+el("orderMessage").textContent="Please fill all fields.";
+return;
+}
+try{
+const p=await getDoc(doc(db,"packages",packageId));
+if(!p.exists())throw new Error("Package not found");
+const data=p.data();
 await addDoc(collection(db,"orders"),{
 uid:user.uid,
-game:document.getElementById("game").value,
-player:document.getElementById("player").value,
-package:document.getElementById("package").value,
-amount:Number(document.getElementById("amount").value),
-payment:document.getElementById("payment").value,
-sender:document.getElementById("sender").value,
-trx:document.getElementById("trx").value,
+email:user.email,
+game:data.game,
+player:player,
+package:data.name,
+amount:data.price,
+payment:el("payment").value,
+sender:sender,
+trx:trx,
 status:"Pending",
 createdAt:new Date().toISOString()
 });
-orderMessage.textContent = "Order submitted!";
-await loadOrders(user);
-} catch(e) { orderMessage.textContent = e.message; }
+el("orderMessage").textContent="Order submitted successfully!";
+el("player").value="";
+el("sender").value="";
+el("trx").value="";
+await loadMyOrders();
+}catch(e){el("orderMessage").textContent=e.message;}
 };
 
-async function loadOrders(user) {
-const q = query(collection(db,"orders"),where("uid","==",user.uid));
-const snap = await getDocs(q);
-myOrders.innerHTML = "";
-snap.forEach(d => {
+async function loadMyOrders(){
+const user=auth.currentUser;
+if(!user)return;
+const snap=await getDocs(query(
+collection(db,"orders"),where("uid","==",user.uid)
+));
+el("myOrders").innerHTML="";
+snap.forEach(d=>{
 const o=d.data();
-myOrders.innerHTML += `<p>${o.game} - ${o.package} - ${o.amount} TK<br>Status: ${o.status}</p><hr>`;
+const p=document.createElement("p");
+p.textContent=o.game+" | "+o.package+" | "+o.amount+
+" TK | Status: "+o.status;
+el("myOrders").appendChild(p);
 });
+if(!snap.size)el("myOrders").textContent="No orders yet.";
 }
 
-async function loadAllOrders() {
-const snap = await getDocs(collection(db,"orders"));
-allOrders.innerHTML = "";
-snap.forEach(d => {
+async function loadAllOrders(){
+if(!isAdmin)return;
+const snap=await getDocs(collection(db,"orders"));
+el("allOrders").innerHTML="";
+snap.forEach(d=>{
 const o=d.data();
-allOrders.innerHTML += `<p>${o.game} | ${o.player} | ${o.amount} TK | ${o.status}
-<button onclick="changeStatus('${d.id}','Completed')">Complete</button></p><hr>`;
-});
-}
+const row=document.createElement("div");
+row.className="item";
+const info=document.createElement("p");
+info.textContent=o.email+" | "+o.game+" | Player: "+
+o.player+" | "+o.package+" | "+o.amount+
+" TK | "+o.payment+" | TrxID: "+o.trx+
+" | Status: "+o.status;
+row.appendChild(info);
 
-window.changeStatus = async id => {
-await updateDoc(doc(db,"orders",id),{status:"Completed"});
+const btn=document.createElement("button");
+btn.textContent="Mark Completed";
+btn.onclick=async()=>{
+await updateDoc(doc(db,"orders",d.id),{status:"Completed"});
 await loadAllOrders();
 };
+row.appendChild(btn);
+el("allOrders").appendChild(row);
+});
+if(!snap.size)el("allOrders").textContent="No orders yet.";
+}
 </script>
 </body>
 </html>
