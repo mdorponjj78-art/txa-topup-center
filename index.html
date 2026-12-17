@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TXA TOPUP CENTER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#1b1b1b;padding:22px;text-align:center;border-bottom:2px solid gold}
+h1{color:gold;margin:0}
+main{max-width:600px;margin:auto;padding:18px}
+.card{background:#202020;padding:18px;margin:15px 0;border:1px solid #66520c;border-radius:12px}
+h2{color:gold}
+input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:0;font-size:16px}
+input,select{background:#333;color:white}
+button{background:gold;color:black;font-weight:bold}
+button:active{opacity:.7}
+.small{color:#bbb;font-size:13px}
+#shop,#account,#admin{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>TXA TOPUP CENTER</h1>
+<p>Free Fire & eFootball Top Up</p>
+</header>
+
+<main>
+<section class="card" id="login">
+<h2>Login / Register</h2>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Create Account</button>
+<button onclick="loginUser()">Login</button>
+<p id="message" class="small"></p>
+</section>
+
+<section id="shop">
+<div class="card">
+<h2>Welcome!</h2>
+<p id="userEmail"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<h2>Top Up Order</h2>
+<select id="game">
+<option>Free Fire</option>
+<option>eFootball</option>
+</select>
+<input id="player" placeholder="Player ID">
+<input id="package" placeholder="Package name">
+<input id="amount" type="number" placeholder="Amount (TK)">
+<select id="payment">
+<option>bKash</option>
+<option>Nagad</option>
+</select>
+<p>Payment Number: <b>01977120751</b></p>
+<input id="sender" placeholder="Your payment number">
+<input id="trx" placeholder="Transaction ID">
+<button onclick="placeOrder()">Submit Order</button>
+<p id="orderMessage" class="small"></p>
+</div>
+
+<div class="card">
+<h2>My Orders</h2>
+<div id="myOrders">No orders yet.</div>
+</div>
+
+<div class="card" id="admin">
+<h2>Admin Dashboard</h2>
+<div id="allOrders"></div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, collection, addDoc, getDocs, query, where, doc, getDoc, updateDoc, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
+authDomain: "txa-topup-center.firebaseapp.com",
+projectId: "txa-topup-center",
+storageBucket: "txa-topup-center.firebasestorage.app",
+messagingSenderId: "53725461671",
+appId: "1:53725461671:web:5740620726c74c5cb86f82"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+window.register = async () => {
+try {
+await createUserWithEmailAndPassword(auth,email.value,password.value);
+message.textContent = "Account created!";
+} catch(e) { message.textContent = e.message; }
+};
+
+window.loginUser = async () => {
+try {
+await signInWithEmailAndPassword(auth,email.value,password.value);
+message.textContent = "Login successful!";
+} catch(e) { message.textContent = e.message; }
+};
+
+window.logout = () => signOut(auth);
+
+onAuthStateChanged(auth, async user => {
+login.style.display = user ? "none" : "block";
+shop.style.display = user ? "block" : "none";
+if (!user) return;
+userEmail.textContent = user.email;
+await loadOrders(user);
+const adminDoc = await getDoc(doc(db,"admins",user.uid));
+if (adminDoc.exists() && adminDoc.data().role === "admin") {
+admin.style.display = "block";
+await loadAllOrders();
+}
+});
+
+window.placeOrder = async () => {
+const user = auth.currentUser;
+if (!user) return;
+try {
+await addDoc(collection(db,"orders"),{
+uid:user.uid,
+game:document.getElementById("game").value,
+player:document.getElementById("player").value,
+package:document.getElementById("package").value,
+amount:Number(document.getElementById("amount").value),
+payment:document.getElementById("payment").value,
+sender:document.getElementById("sender").value,
+trx:document.getElementById("trx").value,
+status:"Pending",
+createdAt:new Date().toISOString()
+});
+orderMessage.textContent = "Order submitted!";
+await loadOrders(user);
+} catch(e) { orderMessage.textContent = e.message; }
+};
+
+async function loadOrders(user) {
+const q = query(collection(db,"orders"),where("uid","==",user.uid));
+const snap = await getDocs(q);
+myOrders.innerHTML = "";
+snap.forEach(d => {
+const o=d.data();
+myOrders.innerHTML += `<p>${o.game} - ${o.package} - ${o.amount} TK<br>Status: ${o.status}</p><hr>`;
+});
+}
+
+async function loadAllOrders() {
+const snap = await getDocs(collection(db,"orders"));
+allOrders.innerHTML = "";
+snap.forEach(d => {
+const o=d.data();
+allOrders.innerHTML += `<p>${o.game} | ${o.player} | ${o.amount} TK | ${o.status}
+<button onclick="changeStatus('${d.id}','Completed')">Complete</button></p><hr>`;
+});
+}
+
+window.changeStatus = async id => {
+await updateDoc(doc(db,"orders",id),{status:"Completed"});
+await loadAllOrders();
+};
+</script>
+</body>
+</html>
