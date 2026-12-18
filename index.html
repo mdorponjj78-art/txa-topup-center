@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TXA TOPUP CENTER</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
@@ -29,14 +28,11 @@ nav button{flex:1;min-width:90px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>TXA TOPUP CENTER</h1>
 <p>Free Fire & eFootball Top Up</p>
 </header>
-
 <main>
 <p id="message"></p>
 
@@ -49,7 +45,6 @@ nav button{flex:1;min-width:90px}
 </section>
 
 <section id="app" class="hidden">
-
 <div class="card">
 <p id="welcome"></p>
 <nav>
@@ -67,7 +62,6 @@ nav button{flex:1;min-width:90px}
 <h2>Available Packages</h2>
 <div id="packagesList">Loading...</div>
 </div>
-
 <div class="card">
 <h2>Place Order</h2>
 <form id="orderForm">
@@ -76,19 +70,15 @@ nav button{flex:1;min-width:90px}
 <option>Free Fire</option>
 <option>eFootball</option>
 </select>
-
 <input id="playerId" placeholder="Player ID" required>
-
 <select id="packageSelect" required>
 <option value="">Select Package</option>
 </select>
-
 <select id="payment" required>
 <option value="">Payment Method</option>
 <option>bKash</option>
 <option>Nagad</option>
 </select>
-
 <p class="gold">Payment Number: 01977120751</p>
 <input id="sender" placeholder="Payment Sender Number" required>
 <input id="trx" placeholder="Transaction ID" required>
@@ -117,29 +107,17 @@ nav button{flex:1;min-width:90px}
 <div class="card">
 <h2>Reseller Dashboard</h2>
 <p>Account Status: <b class="gold">Approved</b></p>
-
 <div class="item">
 <p>Available Balance</p>
 <div class="stat">৳<span id="resellerBalance">0</span></div>
 <button id="refreshBalance" class="secondary">Refresh Balance</button>
 </div>
-
 <div class="grid">
-<div class="item">
-<p>Total Orders</p>
-<div class="stat" id="totalOrders">0</div>
-</div>
-<div class="item">
-<p>Completed Orders</p>
-<div class="stat" id="completedOrders">0</div>
-</div>
-<div class="item">
-<p>Pending Orders</p>
-<div class="stat" id="pendingOrders">0</div>
+<div class="item"><p>Total Orders</p><div class="stat" id="totalOrders">0</div></div>
+<div class="item"><p>Completed Orders</p><div class="stat" id="completedOrders">0</div></div>
+<div class="item"><p>Pending Orders</p><div class="stat" id="pendingOrders">0</div></div>
 </div>
 </div>
-</div>
-
 <div class="card">
 <h2>Reseller Order History</h2>
 <div id="resellerOrders"></div>
@@ -147,12 +125,10 @@ nav button{flex:1;min-width:90px}
 </section>
 
 <section id="adminSection" class="hidden">
-
 <div class="card">
 <h2>Admin Dashboard</h2>
 <p class="small">Admin controls for packages, orders, applications and reseller balance.</p>
 </div>
-
 <div class="card">
 <h2>Add Package</h2>
 <form id="packageForm">
@@ -166,66 +142,37 @@ nav button{flex:1;min-width:90px}
 <button type="submit">Add Package</button>
 </form>
 </div>
-
-<div class="card">
-<h2>Manage Packages</h2>
-<div id="adminPackages"></div>
-</div>
-
-<div class="card">
-<h2>All Orders</h2>
-<div id="allOrders"></div>
-</div>
-
-<div class="card">
-<h2>Reseller Applications</h2>
-<div id="applications"></div>
-</div>
-
+<div class="card"><h2>Manage Packages</h2><div id="adminPackages"></div></div>
+<div class="card"><h2>All Orders</h2><div id="allOrders"></div></div>
+<div class="card"><h2>Reseller Applications</h2><div id="applications"></div></div>
 <div class="card">
 <h2>Add Reseller Balance</h2>
 <p class="small">শুধু Approved Reseller-এর UID ব্যবহার করবে।</p>
-
 <form id="balanceForm">
 <input id="resellerUid" placeholder="Reseller UID" required>
 <input id="balanceAmount" type="number" min="1" step="1" placeholder="Amount TK" required>
 <button type="submit">Add Balance</button>
 </form>
 </div>
-
 </section>
 </section>
-
 </main>
 
 <script type="module">
-
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
-getAuth,
-createUserWithEmailAndPassword,
-signInWithEmailAndPassword,
-signOut,
-onAuthStateChanged
+getAuth,createUserWithEmailAndPassword,
+signInWithEmailAndPassword,signOut,onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 import {
-getFirestore,
-collection,
-addDoc,
-getDocs,
-doc,
-getDoc,
-deleteDoc,
-updateDoc,
-query,
-where,
-serverTimestamp
+getFirestore,collection,addDoc,getDocs,doc,getDoc,
+deleteDoc,updateDoc,query,where,serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
 const firebaseConfig={
-apiKey:"AIzaSyBPPDQIQTGJ9l2ek5JXyndh9EKQ9hYb4",
+apiKey:"AIzaSyBPPDQIQTGcRh9l2ek5JXyndh9EKQ9hYb4",
 authDomain:"txa-topup-center.firebaseapp.com",
 projectId:"txa-topup-center",
 storageBucket:"txa-topup-center.firebasestorage.app",
@@ -254,11 +201,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 
 function safe(v){
 return String(v??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;",
-"<":"&lt;",
-">":"&gt;",
-'"':"&quot;",
-"'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
 }
 
@@ -294,18 +237,14 @@ await loadAdmin();
 
 $("registerBtn").onclick=async()=>{
 try{
-await createUserWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
+await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
 msg("Account created successfully!");
 }catch(e){msg(e.message);}
 };
 
 $("loginBtn").onclick=async()=>{
 try{
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
+await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
 msg("Login successful!");
 }catch(e){msg(e.message);}
 };
@@ -341,7 +280,6 @@ $("adminTab").classList.toggle("hidden",!isAdmin);
 
 await loadPackages();
 await loadMyApplication();
-
 showSection("shop");
 });
 
@@ -353,16 +291,12 @@ packageData=snap.docs.map(d=>({id:d.id,...d.data()}));
 $("packagesList").innerHTML="";
 $("packageSelect").innerHTML='<option value="">Select Package</option>';
 
-if(!packageData.length){
-$("packagesList").textContent="No packages available.";
-}
+if(!packageData.length)$("packagesList").textContent="No packages available.";
 
 packageData.forEach(p=>{
 const item=document.createElement("div");
 item.className="item";
-item.innerHTML=`<b>${safe(p.game)}</b><br>
-${safe(p.name)}<br>
-Price: <span class="gold">${safe(p.price)} TK</span>`;
+item.innerHTML=`<b>${safe(p.game)}</b><br>${safe(p.name)}<br>Price: <span class="gold">${safe(p.price)} TK</span>`;
 $("packagesList").appendChild(item);
 
 if(p.active!==false){
@@ -378,7 +312,6 @@ $("packageSelect").appendChild(op);
 $("game").onchange=()=>{
 const game=$("game").value;
 $("packageSelect").innerHTML='<option value="">Select Package</option>';
-
 packageData.filter(p=>p.game===game&&p.active!==false).forEach(p=>{
 const op=document.createElement("option");
 op.value=p.id;
@@ -389,25 +322,18 @@ $("packageSelect").appendChild(op);
 
 $("orderForm").onsubmit=async e=>{
 e.preventDefault();
-
 const selected=packageData.find(p=>p.id===$("packageSelect").value);
 if(!selected)return msg("Select a package.");
 
 try{
 await addDoc(collection(db,"orders"),{
-uid:currentUser.uid,
-email:currentUser.email,
-game:$("game").value,
-playerId:$("playerId").value.trim(),
-package:selected.name,
-amount:Number(selected.price),
-payment:$("payment").value,
-sender:$("sender").value.trim(),
-trx:$("trx").value.trim(),
-status:"Pending",
+uid:currentUser.uid,email:currentUser.email,
+game:$("game").value,playerId:$("playerId").value.trim(),
+package:selected.name,amount:Number(selected.price),
+payment:$("payment").value,sender:$("sender").value.trim(),
+trx:$("trx").value.trim(),status:"Pending",
 createdAt:serverTimestamp()
 });
-
 $("orderForm").reset();
 msg("Order submitted successfully!");
 }catch(e){msg("Order error: "+e.message);}
@@ -417,19 +343,13 @@ async function loadMyOrders(){
 try{
 const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));
 const snap=await getDocs(q);
-
 $("myOrders").innerHTML="";
 if(snap.empty)$("myOrders").textContent="No orders yet.";
-
 snap.forEach(d=>{
 const o=d.data();
 const item=document.createElement("div");
 item.className="item";
-item.innerHTML=`<b>${safe(o.game)}</b><br>
-Player ID: ${safe(o.playerId)}<br>
-Package: ${safe(o.package)}<br>
-Amount: ${safe(o.amount)} TK<br>
-Status: <b class="gold">${safe(o.status)}</b>`;
+item.innerHTML=`<b>${safe(o.game)}</b><br>Player ID: ${safe(o.playerId)}<br>Package: ${safe(o.package)}<br>Amount: ${safe(o.amount)} TK<br>Status: <b class="gold">${safe(o.status)}</b>`;
 $("myOrders").appendChild(item);
 });
 }catch(e){msg("Order history error: "+e.message);}
@@ -439,10 +359,8 @@ async function loadMyApplication(){
 try{
 const q=query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
 const snap=await getDocs(q);
-
 myApplication=snap.empty?null:snap.docs[0].data();
 isReseller=!!myApplication&&myApplication.status==="Approved";
-
 $("dashboardTab").classList.toggle("hidden",!isReseller);
 
 if(!myApplication){
@@ -452,25 +370,19 @@ $("applyBtn").classList.remove("hidden");
 $("applicationStatus").textContent="Application Status: "+myApplication.status;
 $("applyBtn").classList.add("hidden");
 }
-}catch(e){
-$("applicationStatus").textContent="Error: "+e.message;
-}
+}catch(e){$("applicationStatus").textContent="Error: "+e.message;}
 }
 
 $("applyBtn").onclick=async()=>{
 try{
 const q=query(collection(db,"resellerApplications"),where("uid","==",currentUser.uid));
 const existing=await getDocs(q);
-
 if(!existing.empty)return msg("You have already applied.");
 
 await addDoc(collection(db,"resellerApplications"),{
-uid:currentUser.uid,
-email:currentUser.email,
-status:"Pending",
-createdAt:serverTimestamp()
+uid:currentUser.uid,email:currentUser.email,
+status:"Pending",createdAt:serverTimestamp()
 });
-
 msg("Application submitted!");
 await loadMyApplication();
 }catch(e){msg("Application error: "+e.message);}
@@ -478,78 +390,53 @@ await loadMyApplication();
 
 async function loadResellerBalance(){
 if(!isReseller)return;
-
 try{
 const snap=await getDoc(doc(db,"resellerBalances",currentUser.uid));
-
 if(!snap.exists()){
 $("resellerBalance").textContent="0";
 msg("Balance document not found. Contact Admin.");
 return;
 }
-
-$("resellerBalance").textContent=
-Number(snap.data().balance||0).toLocaleString("en-US");
-
-}catch(e){
-msg("Balance error: "+e.message);
-}
+$("resellerBalance").textContent=Number(snap.data().balance||0).toLocaleString("en-US");
+}catch(e){msg("Balance error: "+e.message);}
 }
 
 $("refreshBalance").onclick=loadResellerBalance;
 
 async function loadResellerDashboard(){
 if(!isReseller)return;
-
 await loadResellerBalance();
-
 try{
 const q=query(collection(db,"orders"),where("uid","==",currentUser.uid));
 const snap=await getDocs(q);
-
 let total=0,completed=0,pending=0;
 $("resellerOrders").innerHTML="";
-
 snap.forEach(d=>{
 const o=d.data();
 total++;
-
 if(o.status==="Completed")completed++;
 if(o.status==="Pending")pending++;
-
 const item=document.createElement("div");
 item.className="item";
-item.innerHTML=`<b>${safe(o.game)}</b><br>
-Package: ${safe(o.package)}<br>
-Player ID: ${safe(o.playerId)}<br>
-Amount: ${safe(o.amount)} TK<br>
-Status: ${safe(o.status)}`;
-
+item.innerHTML=`<b>${safe(o.game)}</b><br>Package: ${safe(o.package)}<br>Player ID: ${safe(o.playerId)}<br>Amount: ${safe(o.amount)} TK<br>Status: ${safe(o.status)}`;
 $("resellerOrders").appendChild(item);
 });
-
 $("totalOrders").textContent=total;
 $("completedOrders").textContent=completed;
 $("pendingOrders").textContent=pending;
-
 if(snap.empty)$("resellerOrders").textContent="No orders yet.";
-
 }catch(e){msg("Dashboard error: "+e.message);}
 }
 
 $("packageForm").onsubmit=async e=>{
 e.preventDefault();
 if(!isAdmin)return;
-
 try{
 await addDoc(collection(db,"packages"),{
-game:$("newGame").value,
-name:$("newPackage").value.trim(),
-price:Number($("newPrice").value),
-active:true,
+game:$("newGame").value,name:$("newPackage").value.trim(),
+price:Number($("newPrice").value),active:true,
 createdAt:serverTimestamp()
 });
-
 $("packageForm").reset();
 msg("Package added!");
 await loadPackages();
@@ -560,17 +447,13 @@ await loadAdminPackages();
 async function loadAdminPackages(){
 const snap=await getDocs(collection(db,"packages"));
 $("adminPackages").innerHTML="";
-
 snap.forEach(d=>{
 const p=d.data();
 const item=document.createElement("div");
 item.className="item";
-item.innerHTML=`${safe(p.game)} - ${safe(p.name)} - ${safe(p.price)} TK
-<button class="danger">Delete</button>`;
-
+item.innerHTML=`${safe(p.game)} - ${safe(p.name)} - ${safe(p.price)} TK <button class="danger">Delete</button>`;
 item.querySelector("button").onclick=async()=>{
 if(!confirm("Delete package?"))return;
-
 try{
 await deleteDoc(doc(db,"packages",d.id));
 await loadPackages();
@@ -578,7 +461,6 @@ await loadAdminPackages();
 msg("Package deleted.");
 }catch(e){msg(e.message);}
 };
-
 $("adminPackages").appendChild(item);
 });
 }
@@ -586,24 +468,12 @@ $("adminPackages").appendChild(item);
 async function loadAdminOrders(){
 const snap=await getDocs(collection(db,"orders"));
 $("allOrders").innerHTML="";
-
 if(snap.empty)$("allOrders").textContent="No orders yet.";
-
 snap.forEach(d=>{
 const o=d.data();
 const item=document.createElement("div");
 item.className="item";
-
-item.innerHTML=`<b>${safe(o.email)}</b><br>
-${safe(o.game)} - ${safe(o.package)}<br>
-Player ID: ${safe(o.playerId)}<br>
-Amount: ${safe(o.amount)} TK<br>
-Payment: ${safe(o.payment)}<br>
-Sender: ${safe(o.sender)}<br>
-TrxID: ${safe(o.trx)}<br>
-Status: ${safe(o.status)}
-<button>Mark Completed</button>`;
-
+item.innerHTML=`<b>${safe(o.email)}</b><br>${safe(o.game)} - ${safe(o.package)}<br>Player ID: ${safe(o.playerId)}<br>Amount: ${safe(o.amount)} TK<br>Payment: ${safe(o.payment)}<br>Sender: ${safe(o.sender)}<br>TrxID: ${safe(o.trx)}<br>Status: ${safe(o.status)}<button>Mark Completed</button>`;
 item.querySelector("button").onclick=async()=>{
 try{
 await updateDoc(doc(db,"orders",d.id),{status:"Completed"});
@@ -611,7 +481,6 @@ await loadAdminOrders();
 msg("Order completed.");
 }catch(e){msg(e.message);}
 };
-
 $("allOrders").appendChild(item);
 });
 }
@@ -619,24 +488,15 @@ $("allOrders").appendChild(item);
 async function loadApplications(){
 const snap=await getDocs(collection(db,"resellerApplications"));
 $("applications").innerHTML="";
-
 if(snap.empty)$("applications").textContent="No applications.";
-
 snap.forEach(d=>{
 const a=d.data();
 const item=document.createElement("div");
 item.className="item";
-
-item.innerHTML=`<b>${safe(a.email)}</b><br>
-UID: ${safe(a.uid)}<br>
-Status: ${safe(a.status)}
-<button>Approve</button>
-<button class="danger">Reject</button>`;
-
+item.innerHTML=`<b>${safe(a.email)}</b><br>UID: ${safe(a.uid)}<br>Status: ${safe(a.status)}<button>Approve</button><button class="danger">Reject</button>`;
 const buttons=item.querySelectorAll("button");
 buttons[0].onclick=()=>changeApplication(d.id,"Approved");
 buttons[1].onclick=()=>changeApplication(d.id,"Rejected");
-
 $("applications").appendChild(item);
 });
 }
@@ -649,59 +509,42 @@ await loadApplications();
 }catch(e){msg("Update error: "+e.message);}
 }
 
-/* ADMIN BALANCE API */
-
 $("balanceForm").onsubmit=async e=>{
 e.preventDefault();
-
 if(!isAdmin)return msg("Admin only.");
 
 const resellerUid=$("resellerUid").value.trim();
 const amount=Number($("balanceAmount").value);
-
-if(!resellerUid||!Number.isSafeInteger(amount)||amount<=0){
+if(!resellerUid||!Number.isSafeInteger(amount)||amount<=0)
 return msg("Enter valid reseller UID and amount.");
-}
 
 try{
 const idToken=await currentUser.getIdToken();
-
 const response=await fetch(WORKER_URL+"/admin/add-balance",{
 method:"POST",
 headers:{
 "Content-Type":"application/json",
 "Authorization":"Bearer "+idToken
 },
-body:JSON.stringify({
-resellerUid:resellerUid,
-amount:amount
-})
+body:JSON.stringify({resellerUid,amount})
 });
-
 const result=await response.json();
-
-if(!response.ok||!result.success){
+if(!response.ok||!result.success)
 throw new Error(result.error||"Balance update failed");
-}
 
 msg("Balance added successfully! New balance: ৳"+result.balance);
 $("balanceForm").reset();
-
-}catch(e){
-msg("Balance error: "+e.message);
-}
+}catch(e){msg("Balance error: "+e.message);}
 };
 
 async function loadAdmin(){
 if(!isAdmin)return;
-
 try{
 await loadAdminPackages();
 await loadAdminOrders();
 await loadApplications();
 }catch(e){msg("Admin error: "+e.message);}
 }
-
 </script>
 </body>
 </html>
